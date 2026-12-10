@@ -1,22 +1,14 @@
 package model;
 
-public class CoinAcceptor implements  PaymentAxxeptor{
-    private int amount;
+import java.util.Scanner;
 
-    public CoinAcceptor(int amount) {
-        this.amount = amount;
-    }
-
-    public int getAmount() {
-        return amount;
-    }
-
-    public void setAmount(int amount) {
-        this.amount = amount;
-    }
+public class CoinAcceptor implements PaymentAxxeptor {
 
     @Override
     public int receivePayment() {
-        return amount;
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Введите сумму монет для пополнения:");
+        return scanner.nextInt();
     }
 }

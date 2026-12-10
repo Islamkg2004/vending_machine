@@ -14,7 +14,8 @@ public class AppRunner {
     private static boolean isExit = false;
     private int balance;
 
-    private AppRunner() {
+    private AppRunner(PaymentAxxeptor paymentAxxeptor) {
+        this.paymentAxxeptor = paymentAxxeptor;
         products.addAll(new Product[]{
                 new Water(ActionLetter.B, 20),
                 new CocaCola(ActionLetter.C, 50),
@@ -23,12 +24,32 @@ public class AppRunner {
                 new Mars(ActionLetter.F, 80),
                 new Pistachios(ActionLetter.G, 130)
         });
-        paymentAxxeptor = new CoinAcceptor(10);
-        balance = 100;
+
+        balance = 0;
     }
 
     public static void run() {
-        AppRunner app = new AppRunner();
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Выберите способ оплаты:");
+        System.out.println("1 - Монеты");
+        System.out.println("2 - Банковская карта");
+
+        String choice = scanner.nextLine();
+
+        PaymentAxxeptor paymentAxxeptor;
+
+        if ("1".equals(choice)) {
+            paymentAxxeptor = new CoinAcceptor();
+        } else if ("2".equals(choice)) {
+            paymentAxxeptor = new CardAcceptor();
+        } else {
+            System.out.println("Неверный выбор!");
+            return;
+        }
+
+        AppRunner app = new AppRunner(paymentAxxeptor);
+
         while (!isExit) {
             app.startSimulation();
         }
@@ -48,11 +69,17 @@ public class AppRunner {
 
     private UniversalArray<Product> getAllowedProducts() {
         UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
+
         for (int i = 0; i < products.size(); i++) {
             if (balance >= products.get(i).getPrice()) {
                 allowProducts.add(products.get(i));
             }
         }
+
+        if (allowProducts.size() == 0) {
+            print("Ничего не купишь, кидай еще");
+        }
+
         return allowProducts;
     }
 
@@ -62,7 +89,7 @@ public class AppRunner {
         print(" h - Выйти");
         String action = fromConsole().substring(0, 1);
         if ("a".equalsIgnoreCase(action)) {
-            balance += paymentAxxeptor.receivePayment();
+
             int receivedAmount = paymentAxxeptor.receivePayment();
             balance += receivedAmount;
             print("Вы пополнили баланс на " + receivedAmount);
