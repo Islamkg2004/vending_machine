@@ -1,0 +1,6 @@
+git status
+git add .
+git commit -m "Complete payment acceptor implementation"
+git pull
+git merge
+git push
